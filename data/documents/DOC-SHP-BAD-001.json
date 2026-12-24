@@ -1,0 +1,25 @@
+{
+  "doc_id": "DOC-SHP-BAD-001",
+  "doc_type": "shipping_label",
+  "source": "个人项目/模拟数据验证",
+  "ocr_text": "【模拟单据文本层 | 个人项目/模拟数据验证 | 类型:物流单】\n运单号：YT２O２６１２００９９\n承运商：模拟承运商_云途\norder_id：A１０００３\n发货地: WH_SZ_01\n目的国：US\n物流服务： 经济小包\n重量：0.5\n清关状态： 正常",
+  "noise": {
+    "tracking_no": 0.3,
+    "platform_order_id": 0.08
+  },
+  "noise_level": 2,
+  "ground_truth": {
+    "tracking_no": "YT2026120099",
+    "carrier": "模拟承运商_云途",
+    "platform_order_id": "A10003",
+    "ship_from": "WH_SZ_01",
+    "ship_to_country": "US",
+    "shipping_service": "经济小包",
+    "declared_weight_kg": 0.5,
+    "customs_status": "正常"
+  },
+  "expected_exceptions": [],
+  "expected_teams": [],
+  "expected_manual_confirm": true,
+  "manual_reason": "LOW_CONFIDENCE:tracking_no(0/O混淆+全角数字)"
+}

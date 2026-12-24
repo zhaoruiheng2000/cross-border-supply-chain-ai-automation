@@ -1,0 +1,30 @@
+{
+  "doc_id": "DOC-ORD-002",
+  "doc_type": "platform_order",
+  "source": "个人项目/模拟数据验证",
+  "ocr_text": "【模拟单据文本层 | 个人项目/模拟数据验证 | 类型:平台订单】\norder_id：A10002\n平台：模拟平台A\nSKU：SKU-1002\nquantity：1\norder_total：29.9\n币种：USD\n履约渠道：直发\n最晚发货日：2026-12-30\n订单状态：退款中\n售后类型：A-to-Z claim（A-to-Z 索赔）",
+  "noise": {},
+  "noise_level": 0,
+  "ground_truth": {
+    "platform_order_id": "A10002",
+    "platform_code": "模拟平台A",
+    "sku": "SKU-1002",
+    "qty": 1,
+    "order_amount": 29.9,
+    "currency": "USD",
+    "fulfillment_channel": "直发",
+    "ship_by_date": "2026-12-30",
+    "order_status": "退款中",
+    "claim_type": "A-to-Z claim（A-to-Z 索赔）"
+  },
+  "expected_exceptions": [
+    "ATOZ_CLAIM",
+    "REFUND_RETURN"
+  ],
+  "expected_teams": [
+    "平台售后组",
+    "售后组"
+  ],
+  "expected_manual_confirm": false,
+  "manual_reason": ""
+}

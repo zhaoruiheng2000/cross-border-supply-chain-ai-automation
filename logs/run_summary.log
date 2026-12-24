@@ -1,0 +1,115 @@
+[2026-12-24 20:00:00] [TRC-e6f6bac52de6] [INFO] INGEST | 单据接入 | 接入模拟单据(purchase_order)
+[2026-12-24 20:00:00] [TRC-e6f6bac52de6] [INFO] OCR | 模拟OCR | 获取模拟OCR文本层
+[2026-12-24 20:00:00] [TRC-e6f6bac52de6] [INFO] PARSE | LLM结构化 | 结构化抽取完成(mode=mock)
+[2026-12-24 20:00:00] [TRC-e6f6bac52de6] [INFO] MAP | 字段映射 | 字段标准化完成，命中8项
+[2026-12-24 20:00:00] [TRC-e6f6bac52de6] [INFO] API_CALL | MockApiClient | POST /api/erp/documents 成功(第1次)
+[2026-12-24 20:00:00] [TRC-e6f6bac52de6] [INFO] API_CALL | MockApiClient | GET /api/erp/purchase_orders/PO-20261201 成功(第1次)
+[2026-12-24 20:00:00] [TRC-e6f6bac52de6] [INFO] EXCEPTION | 异常识别 | 命中1类异常
+[2026-12-24 20:00:00] [TRC-e6f6bac52de6] [INFO] EXCEPTION | 异常识别 | 识别异常:缺货
+[2026-12-24 20:00:00] [TRC-e6f6bac52de6] [INFO] STATE_MACHINE | 异常识别 | DETECTED->TRIAGED(已定级)
+[2026-12-24 20:00:00] [TRC-e6f6bac52de6] [INFO] STATE_MACHINE | 派单引擎 | TRIAGED->ASSIGNED(已派单)
+[2026-12-24 20:00:00] [TRC-e6f6bac52de6] [INFO] API_CALL | MockApiClient | POST /api/webhook/exception 成功(第1次)
+[2026-12-24 20:00:00] [TRC-e6f6bac52de6] [INFO] API_CALL | MockApiClient | POST /api/webhook/notify 成功(第1次)
+[2026-12-24 20:00:00] [TRC-e6f6bac52de6] [INFO] NOTIFY | 通知中心 | 生成中文通知卡片:[P1] 缺货 异常派单
+[2026-12-24 20:00:00] [TRC-a8dd5fb57735] [INFO] INGEST | 单据接入 | 接入模拟单据(purchase_order)
+[2026-12-24 20:00:00] [TRC-a8dd5fb57735] [INFO] OCR | 模拟OCR | 获取模拟OCR文本层
+[2026-12-24 20:00:00] [TRC-a8dd5fb57735] [INFO] PARSE | LLM结构化 | 结构化抽取完成(mode=mock)
+[2026-12-24 20:00:00] [TRC-a8dd5fb57735] [INFO] MAP | 字段映射 | 字段标准化完成，命中8项
+[2026-12-24 20:00:00] [TRC-a8dd5fb57735] [INFO] API_CALL | MockApiClient | POST /api/erp/documents 成功(第1次)
+[2026-12-24 20:00:00] [TRC-a8dd5fb57735] [INFO] API_CALL | MockApiClient | GET /api/erp/purchase_orders/PO-20261202 成功(第1次)
+[2026-12-24 20:00:00] [TRC-a8dd5fb57735] [INFO] EXCEPTION | 异常识别 | 命中0类异常
+[2026-12-24 20:00:00] [TRC-dc4b838d32a1] [INFO] INGEST | 单据接入 | 接入模拟单据(shipping_label)
+[2026-12-24 20:00:00] [TRC-dc4b838d32a1] [INFO] OCR | 模拟OCR | 获取模拟OCR文本层
+[2026-12-24 20:00:00] [TRC-dc4b838d32a1] [INFO] PARSE | LLM结构化 | 结构化抽取完成(mode=mock)
+[2026-12-24 20:00:00] [TRC-dc4b838d32a1] [INFO] MAP | 字段映射 | 字段标准化完成，命中8项
+[2026-12-24 20:00:00] [TRC-dc4b838d32a1] [INFO] API_CALL | MockApiClient | POST /api/erp/documents 成功(第1次)
+[2026-12-24 20:00:00] [TRC-dc4b838d32a1] [INFO] API_CALL | MockApiClient | GET /api/tms/tracking/YT2026120001 成功(第1次)
+[2026-12-24 20:00:00] [TRC-dc4b838d32a1] [INFO] EXCEPTION | 异常识别 | 命中1类异常
+[2026-12-24 20:00:00] [TRC-dc4b838d32a1] [INFO] EXCEPTION | 异常识别 | 识别异常:物流停滞
+[2026-12-24 20:00:00] [TRC-dc4b838d32a1] [INFO] STATE_MACHINE | 异常识别 | DETECTED->TRIAGED(已定级)
+[2026-12-24 20:00:00] [TRC-dc4b838d32a1] [INFO] STATE_MACHINE | 派单引擎 | TRIAGED->ASSIGNED(已派单)
+[2026-12-24 20:00:00] [TRC-dc4b838d32a1] [INFO] API_CALL | MockApiClient | POST /api/webhook/exception 成功(第1次)
+[2026-12-24 20:00:00] [TRC-dc4b838d32a1] [INFO] API_CALL | MockApiClient | POST /api/webhook/notify 成功(第1次)
+[2026-12-24 20:00:00] [TRC-dc4b838d32a1] [INFO] NOTIFY | 通知中心 | 生成中文通知卡片:[P1] 物流停滞 异常派单
+[2026-12-24 20:00:00] [TRC-32032b5950f5] [INFO] INGEST | 单据接入 | 接入模拟单据(shipping_label)
+[2026-12-24 20:00:00] [TRC-32032b5950f5] [INFO] OCR | 模拟OCR | 获取模拟OCR文本层
+[2026-12-24 20:00:00] [TRC-32032b5950f5] [INFO] PARSE | LLM结构化 | 结构化抽取完成(mode=mock)
+[2026-12-24 20:00:00] [TRC-32032b5950f5] [INFO] MAP | 字段映射 | 字段标准化完成，命中8项
+[2026-12-24 20:00:00] [TRC-32032b5950f5] [INFO] API_CALL | MockApiClient | POST /api/erp/documents 成功(第1次)
+[2026-12-24 20:00:00] [TRC-32032b5950f5] [INFO] API_CALL | MockApiClient | GET /api/tms/tracking/YW2026120002 成功(第1次)
+[2026-12-24 20:00:00] [TRC-32032b5950f5] [INFO] EXCEPTION | 异常识别 | 命中1类异常
+[2026-12-24 20:00:00] [TRC-32032b5950f5] [INFO] EXCEPTION | 异常识别 | 识别异常:清关异常
+[2026-12-24 20:00:00] [TRC-32032b5950f5] [INFO] STATE_MACHINE | 异常识别 | DETECTED->TRIAGED(已定级)
+[2026-12-24 20:00:00] [TRC-32032b5950f5] [INFO] STATE_MACHINE | 派单引擎 | TRIAGED->ASSIGNED(已派单)
+[2026-12-24 20:00:00] [TRC-32032b5950f5] [INFO] API_CALL | MockApiClient | POST /api/webhook/exception 成功(第1次)
+[2026-12-24 20:00:00] [TRC-32032b5950f5] [INFO] API_CALL | MockApiClient | POST /api/webhook/notify 成功(第1次)
+[2026-12-24 20:00:00] [TRC-32032b5950f5] [INFO] NOTIFY | 通知中心 | 生成中文通知卡片:[P0] 清关异常 异常派单
+[2026-12-24 20:00:00] [TRC-376aa24b16c7] [INFO] INGEST | 单据接入 | 接入模拟单据(commercial_invoice)
+[2026-12-24 20:00:00] [TRC-376aa24b16c7] [INFO] OCR | 模拟OCR | 获取模拟OCR文本层
+[2026-12-24 20:00:00] [TRC-376aa24b16c7] [INFO] PARSE | LLM结构化 | 结构化抽取完成(mode=mock)
+[2026-12-24 20:00:00] [TRC-376aa24b16c7] [INFO] MAP | 字段映射 | 字段标准化完成，命中8项
+[2026-12-24 20:00:00] [TRC-376aa24b16c7] [INFO] API_CALL | MockApiClient | POST /api/erp/documents 成功(第1次)
+[2026-12-24 20:00:00] [TRC-376aa24b16c7] [INFO] API_CALL | MockApiClient | GET /api/erp/purchase_orders/PO-20261202 成功(第1次)
+[2026-12-24 20:00:00] [TRC-376aa24b16c7] [INFO] EXCEPTION | 异常识别 | 命中0类异常
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] INGEST | 单据接入 | 接入模拟单据(platform_order)
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] OCR | 模拟OCR | 获取模拟OCR文本层
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] PARSE | LLM结构化 | 结构化抽取完成(mode=mock)
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] MAP | 字段映射 | 字段标准化完成，命中10项
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] API_CALL | MockApiClient | POST /api/erp/documents 成功(第1次)
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] API_CALL | MockApiClient | GET /api/oms/orders/A10001 成功(第1次)
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] API_CALL | MockApiClient | GET /api/wms/inventory/SKU-1001 成功(第1次)
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] API_CALL | MockApiClient | GET /api/erp/purchase_orders/PO-20261203 成功(第1次)
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] EXCEPTION | 异常识别 | 命中2类异常
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] EXCEPTION | 异常识别 | 识别异常:延迟发货
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] STATE_MACHINE | 异常识别 | DETECTED->TRIAGED(已定级)
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] STATE_MACHINE | 派单引擎 | TRIAGED->ASSIGNED(已派单)
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] API_CALL | MockApiClient | POST /api/webhook/exception 成功(第1次)
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] API_CALL | MockApiClient | POST /api/webhook/notify 成功(第1次)
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] NOTIFY | 通知中心 | 生成中文通知卡片:[P1] 延迟发货 异常派单
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] EXCEPTION | 异常识别 | 识别异常:缺货
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] STATE_MACHINE | 异常识别 | DETECTED->TRIAGED(已定级)
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] STATE_MACHINE | 派单引擎 | TRIAGED->ASSIGNED(已派单)
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] API_CALL | MockApiClient | POST /api/webhook/exception 成功(第1次)
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] API_CALL | MockApiClient | POST /api/webhook/notify 成功(第1次)
+[2026-12-24 20:00:00] [TRC-4ba801c2ecfe] [INFO] NOTIFY | 通知中心 | 生成中文通知卡片:[P1] 缺货 异常派单
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] INGEST | 单据接入 | 接入模拟单据(platform_order)
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] OCR | 模拟OCR | 获取模拟OCR文本层
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] PARSE | LLM结构化 | 结构化抽取完成(mode=mock)
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] MAP | 字段映射 | 字段标准化完成，命中10项
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] API_CALL | MockApiClient | POST /api/erp/documents 成功(第1次)
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] API_CALL | MockApiClient | GET /api/oms/orders/A10002 成功(第1次)
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] API_CALL | MockApiClient | GET /api/wms/inventory/SKU-1002 成功(第1次)
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] API_CALL | MockApiClient | GET /api/erp/purchase_orders/PO-20261202 成功(第1次)
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] EXCEPTION | 异常识别 | 命中2类异常
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] EXCEPTION | 异常识别 | 识别异常:A-to-Z索赔（A-to-Z claim）
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] STATE_MACHINE | 异常识别 | DETECTED->TRIAGED(已定级)
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] STATE_MACHINE | 派单引擎 | TRIAGED->ASSIGNED(已派单)
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] API_CALL | MockApiClient | POST /api/webhook/exception 成功(第1次)
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] API_CALL | MockApiClient | POST /api/webhook/notify 成功(第1次)
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] NOTIFY | 通知中心 | 生成中文通知卡片:[P0] A-to-Z索赔（A-to-Z claim） 异常派单
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] EXCEPTION | 异常识别 | 识别异常:退款退货
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] STATE_MACHINE | 异常识别 | DETECTED->TRIAGED(已定级)
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] STATE_MACHINE | 派单引擎 | TRIAGED->ASSIGNED(已派单)
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] API_CALL | MockApiClient | POST /api/webhook/exception 成功(第1次)
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] API_CALL | MockApiClient | POST /api/webhook/notify 成功(第1次)
+[2026-12-24 20:00:00] [TRC-7bc135d9d3c0] [INFO] NOTIFY | 通知中心 | 生成中文通知卡片:[P2] 退款退货 异常派单
+[2026-12-24 20:00:00] [TRC-9982533b6c85] [INFO] INGEST | 单据接入 | 接入模拟单据(platform_order)
+[2026-12-24 20:00:00] [TRC-9982533b6c85] [INFO] OCR | 模拟OCR | 获取模拟OCR文本层
+[2026-12-24 20:00:00] [TRC-9982533b6c85] [INFO] PARSE | LLM结构化 | 结构化抽取完成(mode=mock)
+[2026-12-24 20:00:00] [TRC-9982533b6c85] [INFO] MAP | 字段映射 | 字段标准化完成，命中10项
+[2026-12-24 20:00:00] [TRC-9982533b6c85] [INFO] API_CALL | MockApiClient | POST /api/erp/documents 成功(第1次)
+[2026-12-24 20:00:00] [TRC-9982533b6c85] [WARN] API_CALL | MockApiClient | GET /api/oms/orders/A10003 失败(HTTP_503)，1.0s后退避重试 2/3
+[2026-12-24 20:00:00] [TRC-9982533b6c85] [INFO] API_CALL | MockApiClient | GET /api/oms/orders/A10003 成功(第2次)
+[2026-12-24 20:00:00] [TRC-9982533b6c85] [INFO] API_CALL | MockApiClient | GET /api/wms/inventory/SKU-2003 成功(第1次)
+[2026-12-24 20:00:00] [TRC-9982533b6c85] [INFO] API_CALL | MockApiClient | GET /api/erp/purchase_orders/PO-20261202 成功(第1次)
+[2026-12-24 20:00:00] [TRC-9982533b6c85] [INFO] EXCEPTION | 异常识别 | 命中0类异常
+[2026-12-24 20:00:00] [TRC-f72264ef66de] [INFO] INGEST | 单据接入 | 接入模拟单据(shipping_label)
+[2026-12-24 20:00:00] [TRC-f72264ef66de] [INFO] OCR | 模拟OCR | 获取模拟OCR文本层
+[2026-12-24 20:00:00] [TRC-f72264ef66de] [INFO] PARSE | LLM结构化 | 结构化抽取完成(mode=mock)
+[2026-12-24 20:00:00] [TRC-f72264ef66de] [INFO] MAP | 字段映射 | 字段标准化完成，命中8项
+[2026-12-24 20:00:00] [TRC-f72264ef66de] [WARN] MANUAL_CONFIRM | 解析审核员 | 置信度/校验未通过，暂停自动流转
+[2026-12-24 20:00:00] [TRC-a48ca6598eb2] [INFO] INGEST | 单据接入 | 接入模拟单据(commercial_invoice)
+[2026-12-24 20:00:00] [TRC-a48ca6598eb2] [INFO] OCR | 模拟OCR | 获取模拟OCR文本层
+[2026-12-24 20:00:00] [TRC-a48ca6598eb2] [INFO] PARSE | LLM结构化 | 结构化抽取完成(mode=mock)
+[2026-12-24 20:00:00] [TRC-a48ca6598eb2] [INFO] MAP | 字段映射 | 字段标准化完成，命中7项
+[2026-12-24 20:00:00] [TRC-a48ca6598eb2] [WARN] MANUAL_CONFIRM | 解析审核员 | 置信度/校验未通过，暂停自动流转

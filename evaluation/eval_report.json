@@ -1,0 +1,133 @@
+{
+  "meta": {
+    "data_disclaimer": "个人项目/模拟数据验证",
+    "as_of": "2026-12-24 20:00:00",
+    "sample_count": 10,
+    "note": "仅为模拟评测集上的程序化匹配率，不代表真实上线准确率"
+  },
+  "metrics": {
+    "field_accuracy": {
+      "value": 1.0,
+      "hit": 70,
+      "total": 70,
+      "by_doc_type": {
+        "purchase_order": {
+          "total": 16,
+          "hit": 16
+        },
+        "shipping_label": {
+          "total": 16,
+          "hit": 16
+        },
+        "commercial_invoice": {
+          "total": 8,
+          "hit": 8
+        },
+        "platform_order": {
+          "total": 30,
+          "hit": 30
+        }
+      },
+      "misses": []
+    },
+    "parse_failure_detection_accuracy": {
+      "value": 1.0,
+      "hit": 10,
+      "total": 10
+    },
+    "exception_classification_accuracy": {
+      "value": 1.0,
+      "doc_hit": 8,
+      "doc_total": 8,
+      "instance_precision": 1.0,
+      "instance_recall": 1.0,
+      "tp": 7,
+      "fp": 0,
+      "fn": 0
+    },
+    "dispatch_accuracy": {
+      "value": 1.0,
+      "hit": 7,
+      "total": 7,
+      "misses": []
+    }
+  },
+  "robustness": {
+    "api_calls_total": 37,
+    "http_503_injected": 1,
+    "api_idempotent_hits": 0,
+    "retry_backoff_events": 1,
+    "client_idempotent_hits": 0,
+    "manual_confirm_intercepts": 2
+  },
+  "per_doc_status": {
+    "DOC-PO-001": "COMPLETED",
+    "DOC-PO-002": "NO_EXCEPTION",
+    "DOC-SHP-001": "COMPLETED",
+    "DOC-SHP-002": "COMPLETED",
+    "DOC-INV-001": "NO_EXCEPTION",
+    "DOC-ORD-001": "COMPLETED",
+    "DOC-ORD-002": "COMPLETED",
+    "DOC-ORD-003": "NO_EXCEPTION",
+    "DOC-SHP-BAD-001": "MANUAL_CONFIRM",
+    "DOC-INV-BAD-001": "MANUAL_CONFIRM"
+  },
+  "badcase_categories": [
+    {
+      "id": "BC-01",
+      "类别": "OCR噪声与字符混淆",
+      "样例": "DOC-SHP-BAD-001",
+      "现象": "运单号含全角数字与 0/O 混淆，置信度低于 0.85",
+      "系统处置": "拦截至 MANUAL_CONFIRM，不自动写入下游",
+      "改进项": "人工修正后放行；后续可引入承运商运单号校验位规则"
+    },
+    {
+      "id": "BC-02",
+      "类别": "OCR漏行导致必填缺失",
+      "样例": "DOC-INV-BAD-001",
+      "现象": "商业发票卖方字段漏识别，必填校验失败",
+      "系统处置": "生成 MISSING_REQUIRED_FIELD 并拦截",
+      "改进项": "人工补录后放行；可增加版式模板兜底"
+    },
+    {
+      "id": "BC-03",
+      "类别": "日期/金额/单位归一化",
+      "样例": "DOC-PO-002、DOC-INV-001、DOC-ORD-003",
+      "现象": "模拟噪声注入斜杠日期、￥/$ 符号、千分位逗号",
+      "系统处置": "映射层归一为 YYYY-MM-DD、纯数值、大写币种",
+      "改进项": "维持归一器与单元测试覆盖"
+    },
+    {
+      "id": "BC-04",
+      "类别": "多异常并行命中",
+      "样例": "DOC-ORD-001",
+      "现象": "同一订单同时命中缺货与延迟发货，派往 2 个责任组",
+      "系统处置": "按 exception_key 生成 2 张独立工单，共享同一 trace_id",
+      "改进项": "主管视图增加关联工单聚合，避免重复联系客户"
+    },
+    {
+      "id": "BC-05",
+      "类别": "英文平台字段语义映射",
+      "样例": "DOC-ORD-002",
+      "现象": "claim_type 含 A-to-Z claim（A-to-Z 索赔）",
+      "系统处置": "中文注释+别名匹配，识别为 ATOZ_CLAIM(P0) 派平台售后组",
+      "改进项": "不要求英语能力；持续维护英文原字段中文注释表"
+    },
+    {
+      "id": "BC-06",
+      "类别": "接口瞬时故障",
+      "样例": "DOC-ORD-003",
+      "现象": "模拟 GET /api/oms/orders 返回 503",
+      "系统处置": "指数退避重试成功；若重试耗尽则进 DEAD_LETTER + 人工确认",
+      "改进项": "保持幂等键与死信队列，禁止静默丢弃"
+    },
+    {
+      "id": "BC-07",
+      "类别": "字段匹配偏差",
+      "样例": "无",
+      "现象": "共 0 处字段不匹配",
+      "系统处置": "计入字段准确率扣分",
+      "改进项": "按字段别名与归一规则逐项修复"
+    }
+  ]
+}

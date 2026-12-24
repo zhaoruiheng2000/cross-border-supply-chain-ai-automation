@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "data_disclaimer": "个人项目/模拟数据验证",
+    "as_of": "2026-12-24 20:00:00"
+  },
+  "orders": {
+    "A10001": {
+      "platform_order_id": "A10001",
+      "order_status": "待发货",
+      "ship_by_date": "2026-12-20",
+      "sku": "SKU-1001",
+      "qty": 2,
+      "claim_type": "",
+      "data_disclaimer": "个人项目/模拟数据验证"
+    },
+    "A10002": {
+      "platform_order_id": "A10002",
+      "order_status": "退款中",
+      "ship_by_date": "2026-12-30",
+      "sku": "SKU-1002",
+      "qty": 1,
+      "claim_type": "A-to-Z claim（A-to-Z 索赔）",
+      "data_disclaimer": "个人项目/模拟数据验证"
+    },
+    "A10003": {
+      "platform_order_id": "A10003",
+      "order_status": "已发货",
+      "ship_by_date": "2026-12-30",
+      "sku": "SKU-2003",
+      "qty": 1,
+      "claim_type": "",
+      "data_disclaimer": "个人项目/模拟数据验证"
+    },
+    "A10004": {
+      "platform_order_id": "A10004",
+      "order_status": "待发货",
+      "ship_by_date": "2026-12-18",
+      "sku": "SKU-3005",
+      "qty": 1,
+      "claim_type": "",
+      "data_disclaimer": "个人项目/模拟数据验证"
+    }
+  },
+  "inventory": {
+    "SKU-1001": {
+      "available_qty": 0,
+      "warehouse_code": "WH_SZ_01",
+      "data_disclaimer": "个人项目/模拟数据验证"
+    },
+    "SKU-1002": {
+      "available_qty": 10,
+      "warehouse_code": "WH_US_WEST",
+      "data_disclaimer": "个人项目/模拟数据验证"
+    },
+    "SKU-2003": {
+      "available_qty": 5,
+      "warehouse_code": "WH_US_WEST",
+      "data_disclaimer": "个人项目/模拟数据验证"
+    },
+    "SKU-3005": {
+      "available_qty": 8,
+      "warehouse_code": "WH_EU_DE",
+      "data_disclaimer": "个人项目/模拟数据验证"
+    }
+  },
+  "purchase_orders": {
+    "PO-20261201": {
+      "promised_delivery_date": "2026-12-10",
+      "received": false,
+      "supplier_name": "模拟供应商_华南电子",
+      "promised_date_passed": true,
+      "data_disclaimer": "个人项目/模拟数据验证"
+    },
+    "PO-20261202": {
+      "promised_delivery_date": "2026-12-30",
+      "received": true,
+      "supplier_name": "模拟供应商_义乌百货",
+      "promised_date_passed": false,
+      "data_disclaimer": "个人项目/模拟数据验证"
+    },
+    "PO-20261203": {
+      "promised_delivery_date": "2026-12-18",
+      "received": false,
+      "supplier_name": "模拟供应商_宁波家居",
+      "promised_date_passed": true,
+      "data_disclaimer": "个人项目/模拟数据验证"
+    }
+  },
+  "tracking": {
+    "YT2026120001": {
+      "last_update_hours_ago": 96,
+      "delivered": false,
+      "customs_status": "正常",
+      "customs_hold_hours": 0,
+      "data_disclaimer": "个人项目/模拟数据验证"
+    },
+    "YW2026120002": {
+      "last_update_hours_ago": 6,
+      "delivered": false,
+      "customs_status": "扣关",
+      "customs_hold_hours": 60,
+      "data_disclaimer": "个人项目/模拟数据验证"
+    },
+    "YT2026120099": {
+      "last_update_hours_ago": 2,
+      "delivered": true,
+      "customs_status": "正常",
+      "customs_hold_hours": 0,
+      "data_disclaimer": "个人项目/模拟数据验证"
+    }
+  },
+  "sku_po": {
+    "SKU-1001": "PO-20261203",
+    "SKU-1002": "PO-20261202",
+    "SKU-2003": "PO-20261202",
+    "SKU-3005": "PO-20261202"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "doc_id": "DOC-PO-001",
+  "doc_type": "purchase_order",
+  "source": "个人项目/模拟数据验证",
+  "ocr_text": "【模拟单据文本层 | 个人项目/模拟数据验证 | 类型:采购单】\nPO编号：PO-20261201\n供应商：模拟供应商_华南电子\nSKU：SKU-1001\n数量：200\n单价：28.5\n币种：CNY\n交期：2026-12-10\n目的仓：WH_SZ_01",
+  "noise": {},
+  "noise_level": 0,
+  "ground_truth": {
+    "po_no": "PO-20261201",
+    "supplier_name": "模拟供应商_华南电子",
+    "sku": "SKU-1001",
+    "qty": 200,
+    "unit_cost": 28.5,
+    "currency": "CNY",
+    "promised_delivery_date": "2026-12-10",
+    "destination_warehouse": "WH_SZ_01"
+  },
+  "expected_exceptions": [
+    "OUT_OF_STOCK"
+  ],
+  "expected_teams": [
+    "采购组"
+  ],
+  "expected_manual_confirm": false,
+  "manual_reason": ""
+}

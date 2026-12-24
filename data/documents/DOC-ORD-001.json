@@ -1,0 +1,30 @@
+{
+  "doc_id": "DOC-ORD-001",
+  "doc_type": "platform_order",
+  "source": "个人项目/模拟数据验证",
+  "ocr_text": "【模拟单据文本层 | 个人项目/模拟数据验证 | 类型:平台订单】\norder_id：A10001\n平台：模拟平台A\nSKU：SKU-1001\nquantity：2\norder_total：59.8\n币种：USD\n履约渠道：海外仓\n最晚发货日：2026-12-20\n订单状态：待发货\n售后类型：",
+  "noise": {},
+  "noise_level": 0,
+  "ground_truth": {
+    "platform_order_id": "A10001",
+    "platform_code": "模拟平台A",
+    "sku": "SKU-1001",
+    "qty": 2,
+    "order_amount": 59.8,
+    "currency": "USD",
+    "fulfillment_channel": "海外仓",
+    "ship_by_date": "2026-12-20",
+    "order_status": "待发货",
+    "claim_type": ""
+  },
+  "expected_exceptions": [
+    "OUT_OF_STOCK",
+    "DELAYED_SHIPMENT"
+  ],
+  "expected_teams": [
+    "采购组",
+    "仓储组"
+  ],
+  "expected_manual_confirm": false,
+  "manual_reason": ""
+}

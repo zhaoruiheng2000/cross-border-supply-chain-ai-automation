@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>跨境供应链单据解析与履约售后自动化 · 交互原型</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#1f2937;--sub:#64748b;--line:#e2e8f0;--brand:#1e3a5f;--accent:#2563eb;--red:#dc2626;--amber:#d97706;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+header{background:var(--brand);color:#fff;padding:18px 28px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#cbd5e1;font-size:12px}
+nav{display:flex;gap:8px;padding:12px 28px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:#f8fafc;color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{padding:20px 28px;max-width:1400px;margin:0 auto}
+section{display:none}
+section.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi .n{font-size:26px;font-weight:700;color:var(--brand)}
+.kpi .l{font-size:12px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{background:#f8fafc;color:#475569;font-weight:600;white-space:nowrap}
+tr:hover td{background:#f8fafc}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
+.p0{background:#fee2e2;color:#b91c1c}.p1{background:#fef3c7;color:#b45309}.p2{background:#dbeafe;color:#1d4ed8}
+.ok{background:#d1fae5;color:#047857}.warn{background:#fef3c7;color:#b45309}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-size:12px}
+select,input{padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.node{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 12px;font-size:12px;color:#1e40af}
+.arrow{color:var(--sub)}
+.note{font-size:12px;color:var(--sub);background:#fffbeb;border:1px solid #fde68a;padding:8px 12px;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>跨境供应链单据解析与履约售后自动化 · 交互原型</h1>
+  <p>个人项目 / 模拟数据验证 ｜ 中文交付 · 不设英语门槛 · 全部数据为模拟构造</p>
+</header>
+<nav>
+  <button class="active" data-tab="t1">异常工单看板</button>
+  <button data-tab="t2">单据解析工作台</button>
+  <button data-tab="t3">异常状态机</button>
+  <button data-tab="t4">SLA升级与通知</button>
+  <button data-tab="t5">全链路追踪</button>
+</nav>
+<main>
+<section id="t1" class="active">
+  <div class="grid" id="kpis"></div>
+  <div class="card">
+    <h3>异常工单列表（按异常类型 / 责任组筛选）</h3>
+    <div style="margin:8px 0">
+      <select id="fCode"><option value="">全部异常</option></select>
+      <select id="fTeam"><option value="">全部责任组</option></select>
+      <span id="cnt" class="note" style="display:inline-block;margin-left:10px"></span>
+    </div>
+    <table><thead><tr><th>工单号</th><th>异常中文名</th><th>级别</th><th>责任组</th><th>处理人</th><th>状态</th><th>规则</th><th>证据摘要</th><th>trace_id</th></tr></thead><tbody id="ticketBody"></tbody></table>
+  </div>
+  <div class="card"><h3>异常分布与派单分布</h3><div id="dist"></div></div>
+</section>
+
+<section id="t2">
+  <div class="card">
+    <h3>单据接入与解析结果</h3>
+    <p class="note">OCR+LLM 结构化：默认 Mock 确定性解析器；低置信度（&lt;0.85）与必填缺失自动进入人工确认，不自动写入下游。英文平台字段均附中文注释。</p>
+    <table><thead><tr><th>单据号</th><th>类型</th><th>状态</th><th>标准化字段（中文名）</th><th>需人工确认</th></tr></thead><tbody id="docBody"></tbody></table>
+  </div>
+  <div class="card"><h3>人工确认闭环记录</h3><table><thead><tr><th>单据号</th><th>修正字段</th><th>放行后状态</th><th>trace_id</th></tr></thead><tbody id="confirmBody"></tbody></table></div>
+</section>
+
+<section id="t3">
+  <div class="card">
+    <h3>异常状态机（中文状态名）</h3>
+    <div class="flow">
+      <span class="node">DETECTED 已识别</span><span class="arrow">→</span>
+      <span class="node">TRIAGED 已定级</span><span class="arrow">→</span>
+      <span class="node">ASSIGNED 已派单</span><span class="arrow">→</span>
+      <span class="node">IN_PROGRESS 处理中</span><span class="arrow">→</span>
+      <span class="node">RESOLVED 已解决</span><span class="arrow">→</span>
+      <span class="node">CLOSED 已关闭（唯一终态）</span>
+    </div>
+    <div class="flow">
+      <span class="node">MANUAL_CONFIRM 待人工确认</span><span class="arrow">↔</span>
+      <span class="node">DEAD_LETTER 死信</span><span class="arrow">→</span>
+      <span class="node">ESCALATED 已升级</span><span class="arrow">↔</span>
+      <span class="node">REOPENED 重开</span>
+    </div>
+    <p class="note">非法迁移直接拒绝并写 ERROR 日志；CLOSED 为唯一终态；重复状态迁移按幂等忽略。</p>
+  </div>
+  <div class="card"><h3>工单分配规则（优先级）
+
+</h3><table><thead><tr><th>优先级</th><th>异常</th><th>严重度</th><th>责任组</th><th>附加条件</th></tr></thead><tbody id="ruleBody"></tbody></table></div>
+</section>
+
+<section id="t4">
+  <div class="card"><h3>SLA 升级演示结果</h3><div id="slaBox"></div></div>
+  <div class="card"><h3>中文通知卡片（本地留痕，不外发）</h3><div id="notifyBox"></div></div>
+</section>
+
+<section id="t5">
+  <div class="card">
+    <h3>按 trace_id 查看全链路</h3>
+    <select id="traceSel"></select>
+    <div style="margin-top:10px"><pre id="traceBox">选择 trace_id 查看日志追踪记录</pre></div>
+    <p class="note">完整 JSONL 日志见 logs/trace.jsonl，API 调用见 logs/api_calls.jsonl，通知见 logs/notifications.jsonl。</p>
+  </div>
+</section>
+</main>
+<script>
+const DATA = {"meta": {"data_disclaimer": "个人项目/模拟数据验证", "as_of": "2026-12-24 20:00:00", "note": "个人项目模拟演示，所有单据/接口/工单均为模拟构造"}, "doc_count": 10, "doc_status": {"DOC-INV-001": "NO_EXCEPTION", "DOC-INV-BAD-001": "MANUAL_CONFIRM", "DOC-ORD-001": "COMPLETED", "DOC-ORD-002": "COMPLETED", "DOC-ORD-003": "NO_EXCEPTION", "DOC-PO-001": "COMPLETED", "DOC-PO-002": "NO_EXCEPTION", "DOC-SHP-001": "COMPLETED", "DOC-SHP-002": "COMPLETED", "DOC-SHP-BAD-001": "MANUAL_CONFIRM"}, "parsed_docs": {"DOC-INV-001": {"doc_type": "commercial_invoice", "standard_fields": {"invoice_no": "INV-20261201", "po_no": "PO-20261202", "seller_name": "模拟出口商_深圳", "buyer_name": "模拟进口商_美国", "hs_code": "8517.62", "total_amount": 1680.0, "currency": "USD", "invoice_date": "2026-12-05"}, "status": "NO_EXCEPTION"}, "DOC-INV-BAD-001": {"doc_type": "commercial_invoice", "standard_fields": {"invoice_no": "INV-BAD-001", "po_no": "PO-20261202", "buyer_name": "模拟进口商_美国", "hs_code": "8517.62", "total_amount": 99.0, "currency": "USD", "invoice_date": "2026-12-06"}, "status": "MANUAL_CONFIRM"}, "DOC-ORD-001": {"doc_type": "platform_order", "standard_fields": {"platform_order_id": "A10001", "platform_code": "模拟平台A", "sku": "SKU-1001", "qty": 2, "order_amount": 59.8, "currency": "USD", "fulfillment_channel": "海外仓", "ship_by_date": "2026-12-20", "order_status": "待发货", "claim_type": ""}, "status": "COMPLETED"}, "DOC-ORD-002": {"doc_type": "platform_order", "standard_fields": {"platform_order_id": "A10002", "platform_code": "模拟平台A", "sku": "SKU-1002", "qty": 1, "order_amount": 29.9, "currency": "USD", "fulfillment_channel": "直发", "ship_by_date": "2026-12-30", "order_status": "退款中", "claim_type": "A-to-Z claim（A-to-Z 索赔）"}, "status": "COMPLETED"}, "DOC-ORD-003": {"doc_type": "platform_order", "standard_fields": {"platform_order_id": "A10003", "platform_code": "模拟平台B", "sku": "SKU-2003", "qty": 1, "order_amount": 45.0, "currency": "USD", "fulfillment_channel": "海外仓", "ship_by_date": "2026-12-30", "order_status": "已发货", "claim_type": ""}, "status": "NO_EXCEPTION"}, "DOC-PO-001": {"doc_type": "purchase_order", "standard_fields": {"po_no": "PO-20261201", "supplier_name": "模拟供应商_华南电子", "sku": "SKU-1001", "qty": 200, "unit_cost": 28.5, "currency": "CNY", "promised_delivery_date": "2026-12-10", "destination_warehouse": "WH_SZ_01"}, "status": "COMPLETED"}, "DOC-PO-002": {"doc_type": "purchase_order", "standard_fields": {"po_no": "PO-20261202", "supplier_name": "模拟供应商_义乌百货", "sku": "SKU-1002", "qty": 100, "unit_cost": 16.8, "currency": "CNY", "promised_delivery_date": "2026-12-30", "destination_warehouse": "WH_US_WEST"}, "status": "NO_EXCEPTION"}, "DOC-SHP-001": {"doc_type": "shipping_label", "standard_fields": {"tracking_no": "YT2026120001", "carrier": "模拟承运商_云途", "platform_order_id": "A10001", "ship_from": "WH_SZ_01", "ship_to_country": "US", "shipping_service": "经济小包", "declared_weight_kg": 0.68, "customs_status": "正常"}, "status": "COMPLETED"}, "DOC-SHP-002": {"doc_type": "shipping_label", "standard_fields": {"tracking_no": "YW2026120002", "carrier": "模拟承运商_燕文", "platform_order_id": "A10002", "ship_from": "WH_SZ_01", "ship_to_country": "DE", "shipping_service": "专线", "declared_weight_kg": 1.2, "customs_status": "扣关"}, "status": "COMPLETED"}, "DOC-SHP-BAD-001": {"doc_type": "shipping_label", "standard_fields": {"tracking_no": "YT2O26120099", "carrier": "模拟承运商_云途", "platform_order_id": "A10003", "ship_from": "WH_SZ_01", "ship_to_country": "US", "shipping_service": "经济小包", "declared_weight_kg": 0.5, "customs_status": "正常"}, "status": "MANUAL_CONFIRM"}}, "notifications": [{"ticket_id": "TK-8d77605b674b", "title": "[P1] 延迟发货 异常派单", "response": {"request_id": "REQ-1798114150409", "source": "个人项目/模拟数据验证", "path": "/api/webhook/notify", "ok": true, "accepted": true, "idempotency_key": "IDM-698af3f0ff92", "echo": {"title": "[P1] 延迟发货 异常派单", "content": "工单 TK-8d77605b674b｜责任组 仓储组｜处理人 专员_仓储01｜解决时限 2026-12-25 08:00:00｜trace TRC-4ba801c2ecfe", "sla_level": "L0", "trace_id": "TRC-4ba801c2ecfe", "data_disclaimer": "个人项目/模拟数据验证", "idempotency_key": "IDM-698af3f0ff92"}, "attempts": 1}}, {"ticket_id": "TK-055e0893fbf8", "title": "[P1] 缺货 异常派单", "response": {"request_id": "REQ-1798114150451", "source": "个人项目/模拟数据验证", "path": "/api/webhook/notify", "ok": true, "accepted": true, "idempotency_key": "IDM-026ab6073e9a", "echo": {"title": "[P1] 缺货 异常派单", "content": "工单 TK-055e0893fbf8｜责任组 采购组｜处理人 专员_采购01｜解决时限 2026-12-25 08:00:00｜trace TRC-4ba801c2ecfe", "sla_level": "L0", "trace_id": "TRC-4ba801c2ecfe", "data_disclaimer": "个人项目/模拟数据验证", "idempotency_key": "IDM-026ab6073e9a"}, "attempts": 1}}, {"ticket_id": "TK-1d020be72abc", "title": "[P0] A-to-Z索赔（A-to-Z claim） 异常派单", "response": {"request_id": "REQ-1798114150526", "source": "个人项目/模拟数据验证", "path": "/api/webhook/notify", "ok": true, "accepted": true, "idempotency_key": "IDM-6c03a43e8528", "echo": {"title": "[P0] A-to-Z索赔（A-to-Z claim） 异常派单", "content": "工单 TK-1d020be72abc｜责任组 平台售后组｜处理人 专员_平台售后01｜解决时限 2026-12-25 00:00:00｜trace TRC-7bc135d9d3c0", "sla_level": "L0", "trace_id": "TRC-7bc135d9d3c0", "data_disclaimer": "个人项目/模拟数据验证", "idempotency_key": "IDM-6c03a43e8528"}, "attempts": 1}}, {"ticket_id": "TK-903f360aa2ba", "title": "[P2] 退款退货 异常派单", "response": {"request_id": "REQ-1798114150539", "source": "个人项目/模拟数据验证", "path": "/api/webhook/notify", "ok": true, "accepted": true, "idempotency_key": "IDM-a070a3d7329e", "echo": {"title": "[P2] 退款退货 异常派单", "content": "工单 TK-903f360aa2ba｜责任组 售后组｜处理人 专员_售后01｜解决时限 2026-12-25 20:00:00｜trace TRC-7bc135d9d3c0", "sla_level": "L0", "trace_id": "TRC-7bc135d9d3c0", "data_disclaimer": "个人项目/模拟数据验证", "idempotency_key": "IDM-a070a3d7329e"}, "attempts": 1}}, {"ticket_id": "TK-615b79d8a88b", "title": "[P1] 缺货 异常派单", "response": {"request_id": "REQ-1798114150591", "source": "个人项目/模拟数据验证", "path": "/api/webhook/notify", "ok": true, "accepted": true, "idempotency_key": "IDM-c6e36a453c4f", "echo": {"title": "[P1] 缺货 异常派单", "content": "工单 TK-615b79d8a88b｜责任组 采购组｜处理人 专员_采购02｜解决时限 2026-12-25 08:00:00｜trace TRC-e6f6bac52de6", "sla_level": "L0", "trace_id": "TRC-e6f6bac52de6", "data_disclaimer": "个人项目/模拟数据验证", "idempotency_key": "IDM-c6e36a453c4f"}, "attempts": 1}}, {"ticket_id": "TK-6ff4c873788f", "title": "[P1] 物流停滞 异常派单", "response": {"request_id": "REQ-1798114150648", "source": "个人项目/模拟数据验证", "path": "/api/webhook/notify", "ok": true, "accepted": true, "idempotency_key": "IDM-3412c49e567e", "echo": {"title": "[P1] 物流停滞 异常派单", "content": "工单 TK-6ff4c873788f｜责任组 物流组｜处理人 专员_物流01｜解决时限 2026-12-25 08:00:00｜trace TRC-dc4b838d32a1", "sla_level": "L0", "trace_id": "TRC-dc4b838d32a1", "data_disclaimer": "个人项目/模拟数据验证", "idempotency_key": "IDM-3412c49e567e"}, "attempts": 1}}, {"ticket_id": "TK-9f0047d65309", "title": "[P0] 清关异常 异常派单", "response": {"request_id": "REQ-1798114150685", "source": "个人项目/模拟数据验证", "path": "/api/webhook/notify", "ok": true, "accepted": true, "idempotency_key": "IDM-17550e04bcca", "echo": {"title": "[P0] 清关异常 异常派单", "content": "工单 TK-9f0047d65309｜责任组 关务组｜处理人 专员_关务01｜解决时限 2026-12-25 00:00:00｜trace TRC-32032b5950f5", "sla_level": "L0", "trace_id": "TRC-32032b5950f5", "data_disclaimer": "个人项目/模拟数据验证", "idempotency_key": "IDM-17550e04bcca"}, "attempts": 1}}], "ticket_count": 7, "tickets": [{"ticket_id": "TK-8d77605b674b", "doc_id": "DOC-ORD-001", "exception_code": "DELAYED_SHIPMENT", "exception_cn": "延迟发货", "evidence": {"source": "OMS订单", "fields": {"ship_by_date": "2026-12-20", "order_status": "待发货", "check_date": "2026-12-24"}, "threshold": "当前日期 > 最晚发货日 且未发货", "rule_id": "EX-02"}, "status": "ASSIGNED", "created_at": "2026-12-24 20:00:00", "trace_id": "TRC-4ba801c2ecfe", "data_disclaimer": "个人项目/模拟数据验证", "history": [{"from": "DETECTED", "to": "TRIAGED", "actor": "异常识别", "reason": "完成定级与证据复核", "state_cn": "已定级"}, {"from": "TRIAGED", "to": "ASSIGNED", "actor": "派单引擎", "reason": "规则P6→仓储组→专员_仓储01", "state_cn": "已派单"}], "severity": "P1", "team": "仓储组", "assignee": "专员_仓储01", "lead": "主管_仓储", "rule_priority": 6, "sla": {"severity": "P1", "created_at": "2026-12-24 20:00:00", "first_response_due": "2026-12-24 22:00:00", "l1_remind_at": "2026-12-25 02:00:00", "resolve_due": "2026-12-25 08:00:00", "l3_escalate_at": "2026-12-25 20:00:00", "policy": {"first_response_min": 120, "resolve_hours": 12, "l1_ratio": 0.5, "l2_hours": 12, "l3_hours": 24}, "level": "L0"}, "sla_actions": []}, {"ticket_id": "TK-055e0893fbf8", "doc_id": "DOC-ORD-001", "exception_code": "OUT_OF_STOCK", "exception_cn": "缺货", "evidence": {"source": "WMS库存/ERP采购单", "fields": {"sku": "SKU-1001", "available_qty": 0, "required_qty": 2, "po_promised_date_passed": true}, "threshold": "available_qty < 订单 qty", "rule_id": "EX-01"}, "status": "ASSIGNED", "created_at": "2026-12-24 20:00:00", "trace_id": "TRC-4ba801c2ecfe", "data_disclaimer": "个人项目/模拟数据验证", "history": [{"from": "DETECTED", "to": "TRIAGED", "actor": "异常识别", "reason": "完成定级与证据复核", "state_cn": "已定级"}, {"from": "TRIAGED", "to": "ASSIGNED", "actor": "派单引擎", "reason": "规则P4→采购组→专员_采购01", "state_cn": "已派单"}], "severity": "P1", "team": "采购组", "assignee": "专员_采购01", "lead": "主管_采购", "rule_priority": 4, "sla": {"severity": "P1", "created_at": "2026-12-24 20:00:00", "first_response_due": "2026-12-24 22:00:00", "l1_remind_at": "2026-12-25 02:00:00", "resolve_due": "2026-12-25 08:00:00", "l3_escalate_at": "2026-12-25 20:00:00", "policy": {"first_response_min": 120, "resolve_hours": 12, "l1_ratio": 0.5, "l2_hours": 12, "l3_hours": 24}, "level": "L0"}, "sla_actions": []}, {"ticket_id": "TK-1d020be72abc", "doc_id": "DOC-ORD-002", "exception_code": "ATOZ_CLAIM", "exception_cn": "A-to-Z索赔（A-to-Z claim）", "evidence": {"source": "平台订单/OMS", "fields": {"claim_type": "A-to-Z claim（A-to-Z 索赔）", "platform_order_id": "A10002"}, "threshold": "claim_type 含 A-to-Z 或索赔标记", "rule_id": "EX-06"}, "status": "ESCALATED", "created_at": "2026-12-24 20:00:00", "trace_id": "TRC-7bc135d9d3c0", "data_disclaimer": "个人项目/模拟数据验证", "history": [{"from": "DETECTED", "to": "TRIAGED", "actor": "异常识别", "reason": "完成定级与证据复核", "state_cn": "已定级"}, {"from": "TRIAGED", "to": "ASSIGNED", "actor": "派单引擎", "reason": "规则P1→平台售后组→专员_平台售后01", "state_cn": "已派单"}, {"from": "ASSIGNED", "to": "ESCALATED", "actor": "SLA引擎", "reason": "SLA L3 升级", "state_cn": "已升级"}], "severity": "P0", "team": "平台售后组", "assignee": "专员_平台售后01", "lead": "主管_平台售后", "rule_priority": 1, "sla": {"severity": "P0", "created_at": "2026-12-24 20:00:00", "first_response_due": "2026-12-24 20:30:00", "l1_remind_at": "2026-12-24 22:00:00", "resolve_due": "2026-12-25 00:00:00", "l3_escalate_at": "2026-12-25 04:00:00", "policy": {"first_response_min": 30, "resolve_hours": 4, "l1_ratio": 0.5, "l2_hours": 4, "l3_hours": 8}, "level": "L3"}, "sla_actions": [], "escalated_to": "主管_平台售后"}, {"ticket_id": "TK-903f360aa2ba", "doc_id": "DOC-ORD-002", "exception_code": "REFUND_RETURN", "exception_cn": "退款退货", "evidence": {"source": "平台订单/OMS", "fields": {"order_status": "退款中", "platform_order_id": "A10002"}, "threshold": "order_status ∈ {退款中, 退货中}", "rule_id": "EX-05"}, "status": "ASSIGNED", "created_at": "2026-12-24 20:00:00", "trace_id": "TRC-7bc135d9d3c0", "data_disclaimer": "个人项目/模拟数据验证", "history": [{"from": "DETECTED", "to": "TRIAGED", "actor": "异常识别", "reason": "完成定级与证据复核", "state_cn": "已定级"}, {"from": "TRIAGED", "to": "ASSIGNED", "actor": "派单引擎", "reason": "规则P3→售后组→专员_售后01", "state_cn": "已派单"}], "severity": "P2", "team": "售后组", "assignee": "专员_售后01", "lead": "主管_售后", "rule_priority": 3, "sla": {"severity": "P2", "created_at": "2026-12-24 20:00:00", "first_response_due": "2026-12-25 00:00:00", "l1_remind_at": "2026-12-25 08:00:00", "resolve_due": "2026-12-25 20:00:00", "l3_escalate_at": "2026-12-26 20:00:00", "policy": {"first_response_min": 240, "resolve_hours": 24, "l1_ratio": 0.5, "l2_hours": 24, "l3_hours": 48}, "level": "L0"}, "sla_actions": []}, {"ticket_id": "TK-615b79d8a88b", "doc_id": "DOC-PO-001", "exception_code": "OUT_OF_STOCK", "exception_cn": "缺货", "evidence": {"source": "ERP采购单", "fields": {"po_no": "PO-20261201", "promised_delivery_date": "2026-12-10", "received": false}, "threshold": "承诺到货日已过且未入库", "rule_id": "EX-01B"}, "status": "ASSIGNED", "created_at": "2026-12-24 20:00:00", "trace_id": "TRC-e6f6bac52de6", "data_disclaimer": "个人项目/模拟数据验证", "history": [{"from": "DETECTED", "to": "TRIAGED", "actor": "异常识别", "reason": "完成定级与证据复核", "state_cn": "已定级"}, {"from": "TRIAGED", "to": "ASSIGNED", "actor": "派单引擎", "reason": "规则P4→采购组→专员_采购02", "state_cn": "已派单"}], "severity": "P1", "team": "采购组", "assignee": "专员_采购02", "lead": "主管_采购", "rule_priority": 4, "sla": {"severity": "P1", "created_at": "2026-12-24 20:00:00", "first_response_due": "2026-12-24 22:00:00", "l1_remind_at": "2026-12-25 02:00:00", "resolve_due": "2026-12-25 08:00:00", "l3_escalate_at": "2026-12-25 20:00:00", "policy": {"first_response_min": 120, "resolve_hours": 12, "l1_ratio": 0.5, "l2_hours": 12, "l3_hours": 24}, "level": "L0"}, "sla_actions": []}, {"ticket_id": "TK-6ff4c873788f", "doc_id": "DOC-SHP-001", "exception_code": "LOGISTICS_STALL", "exception_cn": "物流停滞", "evidence": {"source": "TMS轨迹", "fields": {"tracking_no": "YT2026120001", "last_update_hours_ago": 96.0, "delivered": false}, "threshold": "轨迹停滞 > 72 小时且未妥投", "rule_id": "EX-03"}, "status": "ASSIGNED", "created_at": "2026-12-24 20:00:00", "trace_id": "TRC-dc4b838d32a1", "data_disclaimer": "个人项目/模拟数据验证", "history": [{"from": "DETECTED", "to": "TRIAGED", "actor": "异常识别", "reason": "完成定级与证据复核", "state_cn": "已定级"}, {"from": "TRIAGED", "to": "ASSIGNED", "actor": "派单引擎", "reason": "规则P7→物流组→专员_物流01", "state_cn": "已派单"}], "severity": "P1", "team": "物流组", "assignee": "专员_物流01", "lead": "主管_物流", "rule_priority": 7, "sla": {"severity": "P1", "created_at": "2026-12-24 20:00:00", "first_response_due": "2026-12-24 22:00:00", "l1_remind_at": "2026-12-25 02:00:00", "resolve_due": "2026-12-25 08:00:00", "l3_escalate_at": "2026-12-25 20:00:00", "policy": {"first_response_min": 120, "resolve_hours": 12, "l1_ratio": 0.5, "l2_hours": 12, "l3_hours": 24}, "level": "L0"}, "sla_actions": []}, {"ticket_id": "TK-9f0047d65309", "doc_id": "DOC-SHP-002", "exception_code": "CUSTOMS_HOLD", "exception_cn": "清关异常", "evidence": {"source": "TMS清关节点", "fields": {"customs_status": "扣关", "customs_hold_hours": 60.0, "tracking_no": "YW2026120002"}, "threshold": "清关状态 ∈ {扣关, 待补资料, 查验} 或停留 > 48h", "rule_id": "EX-04"}, "status": "ASSIGNED", "created_at": "2026-12-24 20:00:00", "trace_id": "TRC-32032b5950f5", "data_disclaimer": "个人项目/模拟数据验证", "history": [{"from": "DETECTED", "to": "TRIAGED", "actor": "异常识别", "reason": "完成定级与证据复核", "state_cn": "已定级"}, {"from": "TRIAGED", "to": "ASSIGNED", "actor": "派单引擎", "reason": "规则P2→关务组→专员_关务01", "state_cn": "已派单"}], "severity": "P0", "team": "关务组", "assignee": "专员_关务01", "lead": "主管_关务", "rule_priority": 2, "sla": {"severity": "P0", "created_at": "2026-12-24 20:00:00", "first_response_due": "2026-12-24 20:30:00", "l1_remind_at": "2026-12-24 22:00:00", "resolve_due": "2026-12-25 00:00:00", "l3_escalate_at": "2026-12-25 04:00:00", "policy": {"first_response_min": 30, "resolve_hours": 4, "l1_ratio": 0.5, "l2_hours": 4, "l3_hours": 8}, "level": "L0"}, "sla_actions": []}], "manual_confirm_runs": [{"doc_id": "DOC-SHP-BAD-001", "patch": {"tracking_no": "YT2026120099"}, "status": "NO_EXCEPTION", "trace_id": "TRC-f72264ef66de", "tickets": 0}, {"doc_id": "DOC-INV-BAD-001", "patch": {"seller_name": "模拟出口商_深圳"}, "status": "NO_EXCEPTION", "trace_id": "TRC-a48ca6598eb2", "tickets": 0}], "sla_escalation_demo": {"ok": true, "ticket_id": "TK-1d020be72abc", "level": "L3", "escalated_to": "主管_平台售后", "trace_summary": {"trace_id": "TRC-7bc135d9d3c0", "event_count": 3, "steps": ["STATE_MACHINE", "API_CALL", "SLA"], "errors": [], "warnings": ["SLA L3 升级完成，重派至 主管_平台售后"]}, "simulated_now": "2026-12-25 05:00:00", "exception_cn": "A-to-Z索赔（A-to-Z claim）"}, "idempotency_demo": {"doc_id": "DOC-INV-001", "status": "DUPLICATE_SKIPPED"}, "retry_demo": {"doc_id": "DOC-ORD-003", "simulate_fail": "1", "note": "退避计算1s/2s并记录于logs/trace.jsonl，演示跳过真实等待"}, "exceptions_by_code": {"DELAYED_SHIPMENT": 1, "OUT_OF_STOCK": 2, "ATOZ_CLAIM": 1, "REFUND_RETURN": 1, "LOGISTICS_STALL": 1, "CUSTOMS_HOLD": 1}, "tickets_by_team": {"仓储组": 1, "采购组": 2, "平台售后组": 1, "售后组": 1, "物流组": 1, "关务组": 1}, "trace_ids": ["TRC-376aa24b16c7", "TRC-a48ca6598eb2", "TRC-4ba801c2ecfe", "TRC-7bc135d9d3c0", "TRC-9982533b6c85", "TRC-e6f6bac52de6", "TRC-a8dd5fb57735", "TRC-dc4b838d32a1", "TRC-32032b5950f5", "TRC-f72264ef66de"], "feishu_card_count": 7, "rpa_actions": 4};
+const CN = {purchase_order:"采购单",shipping_label:"物流单",commercial_invoice:"商业发票",platform_order:"平台订单"};
+const FIELD_CN = {po_no:"采购单号",supplier_name:"供应商名称",sku:"商品编码",qty:"数量",unit_cost:"单价",currency:"币种",promised_delivery_date:"承诺到货日",destination_warehouse:"目的仓",tracking_no:"运单号",carrier:"承运商",platform_order_id:"平台订单号",ship_from:"发货地",ship_to_country:"目的国",shipping_service:"物流服务",declared_weight_kg:"申报重量(kg)",customs_status:"清关状态",invoice_no:"发票号",seller_name:"卖方",buyer_name:"买方",hs_code:"海关编码",total_amount:"总金额",invoice_date:"开票日期",platform_code:"平台编码",order_amount:"订单金额",fulfillment_channel:"履约渠道",ship_by_date:"最晚发货日",order_status:"订单状态",claim_type:"索赔/售后类型"};
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll("section").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); document.getElementById(b.dataset.tab).classList.add("active");
+});
+function kpi(n,l){return `<div class="kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`}
+document.getElementById("kpis").innerHTML =
+  kpi(DATA.doc_count,"模拟单据份数")+kpi(DATA.ticket_count,"异常工单数")+
+  kpi(Object.keys(DATA.exceptions_by_code).length,"异常类型覆盖")+
+  kpi(Object.keys(DATA.tickets_by_team).length,"参与责任组数")+
+  kpi(DATA.manual_confirm_runs.length,"人工确认闭环");
+const tickets = DATA.tickets;
+function fillSel(id, vals){const s=document.getElementById(id);vals.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;s.appendChild(o)})}
+fillSel("fCode",[...new Set(tickets.map(t=>t.exception_cn))]);
+fillSel("fTeam",[...new Set(tickets.map(t=>t.team))]);
+function renderTickets(){
+  const c=document.getElementById("fCode").value,t=document.getElementById("fTeam").value;
+  const list=tickets.filter(x=>(!c||x.exception_cn===c)&&(!t||x.team===t));
+  document.getElementById("cnt").textContent=`当前显示 ${list.length} / ${tickets.length} 张`;
+  document.getElementById("ticketBody").innerHTML=list.map(x=>`<tr>
+    <td>${esc(x.ticket_id)}</td><td>${esc(x.exception_cn)}</td>
+    <td><span class="tag ${x.severity.toLowerCase()}">${esc(x.severity)}</span></td>
+    <td>${esc(x.team)}</td><td>${esc(x.assignee)}</td><td><span class="tag ok">${esc(x.status)}</span></td>
+    <td>${esc(x.evidence.rule_id)}</td><td>${esc(x.evidence.source)}：${esc(JSON.stringify(x.evidence.fields))}</td>
+    <td><a href="#" onclick="pickTrace('${esc(x.trace_id)}');return false">${esc(x.trace_id)}</a></td></tr>`).join("");
+}
+document.getElementById("fCode").onchange=renderTickets;
+document.getElementById("fTeam").onchange=renderTickets;
+renderTickets();
+const kv = o => Object.entries(o||{}).map(([k,v])=>`${FIELD_CN[k]||k}: ${esc(v)}`).join(" ｜ ");
+const docRuns = DATA.doc_status;
+document.getElementById("docBody").innerHTML=Object.entries(docRuns).map(([id,st])=>{
+  const d=(DATA.parsed_docs||{})[id]||{};
+  return `<tr><td>${esc(id)}</td><td>${esc(CN[d.doc_type]||d.doc_type||"-")}</td><td><span class="tag ${st==="MANUAL_CONFIRM"?"warn":"ok"}">${esc(st)}</span></td><td>${d.standard_fields?kv(d.standard_fields):"详见 demo_report.json"}</td><td>${st==="MANUAL_CONFIRM"?"是":"否"}</td></tr>`;
+}).join("");
+document.getElementById("confirmBody").innerHTML=(DATA.manual_confirm_runs||[]).map(x=>`<tr><td>${esc(x.doc_id)}</td><td>${kv(x.patch)}</td><td>${esc(x.status)}</td><td>${esc(x.trace_id)}</td></tr>`).join("");
+const rules=[["1","A-to-Z索赔", "P0","平台售后组","always"],["2","清关异常","P0","关务组","always"],["3","退款退货","P2","售后组","always"],["4","缺货","P1","采购组","采购承诺到货日已过"],["5","缺货","P1","仓储组","其他缺货"],["6","延迟发货","P1","仓储组","always"],["7","物流停滞","P1","物流组","always"],["99","兜底","P2","异常管理组","unknown"]];
+document.getElementById("ruleBody").innerHTML=rules.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("");
+const bar = title => `<h4>${title}</h4>`;
+document.getElementById("dist").innerHTML =
+  bar("异常类型分布")+"<pre>"+esc(JSON.stringify(DATA.exceptions_by_code,null,2))+"</pre>"+
+  bar("责任组派单分布")+"<pre>"+esc(JSON.stringify(DATA.tickets_by_team,null,2))+"</pre>";
+const s=DATA.sla_escalation_demo||{};
+document.getElementById("slaBox").innerHTML=s.ok?
+  `<div class="card">工单 <b>${esc(s.ticket_id)}</b>（${esc(s.exception_cn)}）在模拟时钟 <b>${esc(s.simulated_now)}</b> 触发 <b>${esc(s.level)}</b> 升级，自动重派至 <b>${esc(s.escalated_to)}</b>，并写入通知留痕。</div>`:
+  `<div class="note">本次模拟数据集未触发升级演示</div>`;
+document.getElementById("notifyBox").innerHTML=(DATA.notifications||[]).length?
+  `<pre>${esc(JSON.stringify(DATA.notifications.slice(0,6),null,2))}</pre>`:"<p>无通知</p>";
+const ts=document.getElementById("traceSel");
+(DATA.trace_ids||[]).forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;ts.appendChild(o)});
+function pickTrace(t){ts.value=t;loadTrace()}
+function loadTrace(){
+  document.getElementById("traceBox").textContent="已选中 trace_id: "+ts.value+"\n\n完整结构化事件见 logs/trace.jsonl（按 trace_id 过滤）。\n本演示工单链路：INGEST → OCR → PARSE → MAP → API_CALL → EXCEPTION → STATE_MACHINE → NOTIFY";
+}
+ts.onchange=loadTrace; loadTrace();
+</script>
+</body>
+</html>

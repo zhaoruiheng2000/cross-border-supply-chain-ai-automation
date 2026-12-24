@@ -1,0 +1,24 @@
+{
+  "doc_id": "DOC-PO-002",
+  "doc_type": "purchase_order",
+  "source": "个人项目/模拟数据验证",
+  "ocr_text": "【模拟单据文本层 | 个人项目/模拟数据验证 | 类型:采购单】\nPO编号:  PO-20261202\n供应商:  模拟供应商_义乌百货\nSKU：SKU-1002\n数量：100\n单价: 16.8\n币种: CNY\n交期： 2026/12/30\n目的仓: WH_US_WEST",
+  "noise": {
+    "promised_delivery_date": 0.02
+  },
+  "noise_level": 1,
+  "ground_truth": {
+    "po_no": "PO-20261202",
+    "supplier_name": "模拟供应商_义乌百货",
+    "sku": "SKU-1002",
+    "qty": 100,
+    "unit_cost": 16.8,
+    "currency": "CNY",
+    "promised_delivery_date": "2026-12-30",
+    "destination_warehouse": "WH_US_WEST"
+  },
+  "expected_exceptions": [],
+  "expected_teams": [],
+  "expected_manual_confirm": false,
+  "manual_reason": ""
+}

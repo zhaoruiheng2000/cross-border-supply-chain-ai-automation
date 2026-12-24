@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>跨境供应链单据解析与履约售后自动化 · 交互原型</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#1f2937;--sub:#64748b;--line:#e2e8f0;--brand:#1e3a5f;--accent:#2563eb;--red:#dc2626;--amber:#d97706;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+header{background:var(--brand);color:#fff;padding:18px 28px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#cbd5e1;font-size:12px}
+nav{display:flex;gap:8px;padding:12px 28px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:#f8fafc;color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{padding:20px 28px;max-width:1400px;margin:0 auto}
+section{display:none}
+section.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi .n{font-size:26px;font-weight:700;color:var(--brand)}
+.kpi .l{font-size:12px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{background:#f8fafc;color:#475569;font-weight:600;white-space:nowrap}
+tr:hover td{background:#f8fafc}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
+.p0{background:#fee2e2;color:#b91c1c}.p1{background:#fef3c7;color:#b45309}.p2{background:#dbeafe;color:#1d4ed8}
+.ok{background:#d1fae5;color:#047857}.warn{background:#fef3c7;color:#b45309}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-size:12px}
+select,input{padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.node{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 12px;font-size:12px;color:#1e40af}
+.arrow{color:var(--sub)}
+.note{font-size:12px;color:var(--sub);background:#fffbeb;border:1px solid #fde68a;padding:8px 12px;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>跨境供应链单据解析与履约售后自动化 · 交互原型</h1>
+  <p>个人项目 / 模拟数据验证 ｜ 中文交付 · 不设英语门槛 · 全部数据为模拟构造</p>
+</header>
+<nav>
+  <button class="active" data-tab="t1">异常工单看板</button>
+  <button data-tab="t2">单据解析工作台</button>
+  <button data-tab="t3">异常状态机</button>
+  <button data-tab="t4">SLA升级与通知</button>
+  <button data-tab="t5">全链路追踪</button>
+</nav>
+<main>
+<section id="t1" class="active">
+  <div class="grid" id="kpis"></div>
+  <div class="card">
+    <h3>异常工单列表（按异常类型 / 责任组筛选）</h3>
+    <div style="margin:8px 0">
+      <select id="fCode"><option value="">全部异常</option></select>
+      <select id="fTeam"><option value="">全部责任组</option></select>
+      <span id="cnt" class="note" style="display:inline-block;margin-left:10px"></span>
+    </div>
+    <table><thead><tr><th>工单号</th><th>异常中文名</th><th>级别</th><th>责任组</th><th>处理人</th><th>状态</th><th>规则</th><th>证据摘要</th><th>trace_id</th></tr></thead><tbody id="ticketBody"></tbody></table>
+  </div>
+  <div class="card"><h3>异常分布与派单分布</h3><div id="dist"></div></div>
+</section>
+
+<section id="t2">
+  <div class="card">
+    <h3>单据接入与解析结果</h3>
+    <p class="note">OCR+LLM 结构化：默认 Mock 确定性解析器；低置信度（&lt;0.85）与必填缺失自动进入人工确认，不自动写入下游。英文平台字段均附中文注释。</p>
+    <table><thead><tr><th>单据号</th><th>类型</th><th>状态</th><th>标准化字段（中文名）</th><th>需人工确认</th></tr></thead><tbody id="docBody"></tbody></table>
+  </div>
+  <div class="card"><h3>人工确认闭环记录</h3><table><thead><tr><th>单据号</th><th>修正字段</th><th>放行后状态</th><th>trace_id</th></tr></thead><tbody id="confirmBody"></tbody></table></div>
+</section>
+
+<section id="t3">
+  <div class="card">
+    <h3>异常状态机（中文状态名）</h3>
+    <div class="flow">
+      <span class="node">DETECTED 已识别</span><span class="arrow">→</span>
+      <span class="node">TRIAGED 已定级</span><span class="arrow">→</span>
+      <span class="node">ASSIGNED 已派单</span><span class="arrow">→</span>
+      <span class="node">IN_PROGRESS 处理中</span><span class="arrow">→</span>
+      <span class="node">RESOLVED 已解决</span><span class="arrow">→</span>
+      <span class="node">CLOSED 已关闭（唯一终态）</span>
+    </div>
+    <div class="flow">
+      <span class="node">MANUAL_CONFIRM 待人工确认</span><span class="arrow">↔</span>
+      <span class="node">DEAD_LETTER 死信</span><span class="arrow">→</span>
+      <span class="node">ESCALATED 已升级</span><span class="arrow">↔</span>
+      <span class="node">REOPENED 重开</span>
+    </div>
+    <p class="note">非法迁移直接拒绝并写 ERROR 日志；CLOSED 为唯一终态；重复状态迁移按幂等忽略。</p>
+  </div>
+  <div class="card"><h3>工单分配规则（优先级）
+
+</h3><table><thead><tr><th>优先级</th><th>异常</th><th>严重度</th><th>责任组</th><th>附加条件</th></tr></thead><tbody id="ruleBody"></tbody></table></div>
+</section>
+
+<section id="t4">
+  <div class="card"><h3>SLA 升级演示结果</h3><div id="slaBox"></div></div>
+  <div class="card"><h3>中文通知卡片（本地留痕，不外发）</h3><div id="notifyBox"></div></div>
+</section>
+
+<section id="t5">
+  <div class="card">
+    <h3>按 trace_id 查看全链路</h3>
+    <select id="traceSel"></select>
+    <div style="margin-top:10px"><pre id="traceBox">选择 trace_id 查看日志追踪记录</pre></div>
+    <p class="note">完整 JSONL 日志见 logs/trace.jsonl，API 调用见 logs/api_calls.jsonl，通知见 logs/notifications.jsonl。</p>
+  </div>
+</section>
+</main>
+<script>
+const DATA = __DEMO_DATA__;
+const CN = {purchase_order:"采购单",shipping_label:"物流单",commercial_invoice:"商业发票",platform_order:"平台订单"};
+const FIELD_CN = {po_no:"采购单号",supplier_name:"供应商名称",sku:"商品编码",qty:"数量",unit_cost:"单价",currency:"币种",promised_delivery_date:"承诺到货日",destination_warehouse:"目的仓",tracking_no:"运单号",carrier:"承运商",platform_order_id:"平台订单号",ship_from:"发货地",ship_to_country:"目的国",shipping_service:"物流服务",declared_weight_kg:"申报重量(kg)",customs_status:"清关状态",invoice_no:"发票号",seller_name:"卖方",buyer_name:"买方",hs_code:"海关编码",total_amount:"总金额",invoice_date:"开票日期",platform_code:"平台编码",order_amount:"订单金额",fulfillment_channel:"履约渠道",ship_by_date:"最晚发货日",order_status:"订单状态",claim_type:"索赔/售后类型"};
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll("section").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); document.getElementById(b.dataset.tab).classList.add("active");
+});
+function kpi(n,l){return `<div class="kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`}
+document.getElementById("kpis").innerHTML =
+  kpi(DATA.doc_count,"模拟单据份数")+kpi(DATA.ticket_count,"异常工单数")+
+  kpi(Object.keys(DATA.exceptions_by_code).length,"异常类型覆盖")+
+  kpi(Object.keys(DATA.tickets_by_team).length,"参与责任组数")+
+  kpi(DATA.manual_confirm_runs.length,"人工确认闭环");
+const tickets = DATA.tickets;
+function fillSel(id, vals){const s=document.getElementById(id);vals.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;s.appendChild(o)})}
+fillSel("fCode",[...new Set(tickets.map(t=>t.exception_cn))]);
+fillSel("fTeam",[...new Set(tickets.map(t=>t.team))]);
+function renderTickets(){
+  const c=document.getElementById("fCode").value,t=document.getElementById("fTeam").value;
+  const list=tickets.filter(x=>(!c||x.exception_cn===c)&&(!t||x.team===t));
+  document.getElementById("cnt").textContent=`当前显示 ${list.length} / ${tickets.length} 张`;
+  document.getElementById("ticketBody").innerHTML=list.map(x=>`<tr>
+    <td>${esc(x.ticket_id)}</td><td>${esc(x.exception_cn)}</td>
+    <td><span class="tag ${x.severity.toLowerCase()}">${esc(x.severity)}</span></td>
+    <td>${esc(x.team)}</td><td>${esc(x.assignee)}</td><td><span class="tag ok">${esc(x.status)}</span></td>
+    <td>${esc(x.evidence.rule_id)}</td><td>${esc(x.evidence.source)}：${esc(JSON.stringify(x.evidence.fields))}</td>
+    <td><a href="#" onclick="pickTrace('${esc(x.trace_id)}');return false">${esc(x.trace_id)}</a></td></tr>`).join("");
+}
+document.getElementById("fCode").onchange=renderTickets;
+document.getElementById("fTeam").onchange=renderTickets;
+renderTickets();
+const kv = o => Object.entries(o||{}).map(([k,v])=>`${FIELD_CN[k]||k}: ${esc(v)}`).join(" ｜ ");
+const docRuns = DATA.doc_status;
+document.getElementById("docBody").innerHTML=Object.entries(docRuns).map(([id,st])=>{
+  const d=(DATA.parsed_docs||{})[id]||{};
+  return `<tr><td>${esc(id)}</td><td>${esc(CN[d.doc_type]||d.doc_type||"-")}</td><td><span class="tag ${st==="MANUAL_CONFIRM"?"warn":"ok"}">${esc(st)}</span></td><td>${d.standard_fields?kv(d.standard_fields):"详见 demo_report.json"}</td><td>${st==="MANUAL_CONFIRM"?"是":"否"}</td></tr>`;
+}).join("");
+document.getElementById("confirmBody").innerHTML=(DATA.manual_confirm_runs||[]).map(x=>`<tr><td>${esc(x.doc_id)}</td><td>${kv(x.patch)}</td><td>${esc(x.status)}</td><td>${esc(x.trace_id)}</td></tr>`).join("");
+const rules=[["1","A-to-Z索赔", "P0","平台售后组","always"],["2","清关异常","P0","关务组","always"],["3","退款退货","P2","售后组","always"],["4","缺货","P1","采购组","采购承诺到货日已过"],["5","缺货","P1","仓储组","其他缺货"],["6","延迟发货","P1","仓储组","always"],["7","物流停滞","P1","物流组","always"],["99","兜底","P2","异常管理组","unknown"]];
+document.getElementById("ruleBody").innerHTML=rules.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("");
+const bar = title => `<h4>${title}</h4>`;
+document.getElementById("dist").innerHTML =
+  bar("异常类型分布")+"<pre>"+esc(JSON.stringify(DATA.exceptions_by_code,null,2))+"</pre>"+
+  bar("责任组派单分布")+"<pre>"+esc(JSON.stringify(DATA.tickets_by_team,null,2))+"</pre>";
+const s=DATA.sla_escalation_demo||{};
+document.getElementById("slaBox").innerHTML=s.ok?
+  `<div class="card">工单 <b>${esc(s.ticket_id)}</b>（${esc(s.exception_cn)}）在模拟时钟 <b>${esc(s.simulated_now)}</b> 触发 <b>${esc(s.level)}</b> 升级，自动重派至 <b>${esc(s.escalated_to)}</b>，并写入通知留痕。</div>`:
+  `<div class="note">本次模拟数据集未触发升级演示</div>`;
+document.getElementById("notifyBox").innerHTML=(DATA.notifications||[]).length?
+  `<pre>${esc(JSON.stringify(DATA.notifications.slice(0,6),null,2))}</pre>`:"<p>无通知</p>";
+const ts=document.getElementById("traceSel");
+(DATA.trace_ids||[]).forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;ts.appendChild(o)});
+function pickTrace(t){ts.value=t;loadTrace()}
+function loadTrace(){
+  document.getElementById("traceBox").textContent="已选中 trace_id: "+ts.value+"\n\n完整结构化事件见 logs/trace.jsonl（按 trace_id 过滤）。\n本演示工单链路：INGEST → OCR → PARSE → MAP → API_CALL → EXCEPTION → STATE_MACHINE → NOTIFY";
+}
+ts.onchange=loadTrace; loadTrace();
+</script>
+</body>
+</html>

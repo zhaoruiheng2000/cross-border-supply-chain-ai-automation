@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "project": "项目03 跨境供应链单据解析与履约售后自动化",
+    "data_disclaimer": "个人项目/模拟数据验证",
+    "confidence_auto_pass": 0.85,
+    "date_format": "%Y-%m-%d"
+  },
+  "doc_types": {
+    "purchase_order": {
+      "中文名": "采购单",
+      "required": ["po_no", "supplier_name", "sku", "qty", "unit_cost", "currency", "promised_delivery_date", "destination_warehouse"],
+      "fields": {
+        "po_no": {"cn": "采购单号", "aliases": ["po_no", "PO编号", "采购单编号", "po number", "采购单号"], "target": {"system": "ERP", "field": "po_number", "field_cn": "采购单编号"}, "type": "string"},
+        "supplier_name": {"cn": "供应商名称", "aliases": ["supplier_name", "供应商", "供应商名称", "vendor", "vendor_name"], "target": {"system": "ERP", "field": "vendor_name", "field_cn": "供应商名称"}, "type": "string"},
+        "sku": {"cn": "商品编码", "aliases": ["sku", "SKU", "料号", "商品编码", "item_code"], "target": {"system": "ERP/WMS", "field": "item_code", "field_cn": "物料编码"}, "type": "string"},
+        "qty": {"cn": "采购数量", "aliases": ["qty", "数量", "采购数量", "order_qty", "quantity"], "target": {"system": "ERP", "field": "order_qty", "field_cn": "订购数量"}, "type": "int"},
+        "unit_cost": {"cn": "单价", "aliases": ["unit_cost", "单价", "unit price", "采购单价"], "target": {"system": "ERP", "field": "unit_price", "field_cn": "单价"}, "type": "float"},
+        "currency": {"cn": "币种", "aliases": ["currency", "币种", "currency_code"], "target": {"system": "ERP", "field": "currency_code", "field_cn": "币种代码"}, "type": "currency"},
+        "promised_delivery_date": {"cn": "承诺到货日", "aliases": ["promised_delivery_date", "交期", "承诺到货日", "ETA", "到货日"], "target": {"system": "ERP/WMS", "field": "promised_eta", "field_cn": "承诺到货日"}, "type": "date"},
+        "destination_warehouse": {"cn": "目的仓", "aliases": ["destination_warehouse", "目的仓", "仓库代码", "warehouse_code", "入库仓"], "target": {"system": "WMS", "field": "warehouse_code", "field_cn": "仓库代码"}, "type": "string"}
+      }
+    },
+    "shipping_label": {
+      "中文名": "物流单",
+      "required": ["tracking_no", "carrier", "platform_order_id", "ship_from", "ship_to_country"],
+      "fields": {
+        "tracking_no": {"cn": "运单号", "aliases": ["tracking_no", "运单号", "Tracking Number", "运单编号"], "target": {"system": "TMS", "field": "tracking_number", "field_cn": "运单号"}, "type": "string"},
+        "carrier": {"cn": "承运商", "aliases": ["carrier", "承运商", "carrier_code", "物流商"], "target": {"system": "TMS", "field": "carrier_code", "field_cn": "承运商代码"}, "type": "string"},
+        "platform_order_id": {"cn": "平台订单号", "aliases": ["platform_order_id", "order_id", "订单号", "平台订单号"], "target": {"system": "OMS", "field": "order_id", "field_cn": "订单号"}, "type": "string"},
+        "ship_from": {"cn": "发货地", "aliases": ["ship_from", "发货地", "始发仓", "origin"], "target": {"system": "TMS", "field": "origin", "field_cn": "始发地"}, "type": "string"},
+        "ship_to_country": {"cn": "目的国", "aliases": ["ship_to_country", "目的国", "destination_country", "国家"], "target": {"system": "TMS", "field": "destination_country", "field_cn": "目的国"}, "type": "string"},
+        "shipping_service": {"cn": "物流服务", "aliases": ["shipping_service", "物流服务", "服务类型"], "target": {"system": "TMS", "field": "shipping_service", "field_cn": "物流服务"}, "type": "string"},
+        "declared_weight_kg": {"cn": "申报重量(kg)", "aliases": ["declared_weight_kg", "重量", "weight", "申报重量"], "target": {"system": "TMS", "field": "weight_kg", "field_cn": "重量千克"}, "type": "weight_kg"},
+        "customs_status": {"cn": "清关状态", "aliases": ["customs_status", "清关状态", "Customs Status"], "target": {"system": "TMS", "field": "customs_status", "field_cn": "清关状态"}, "type": "string"}
+      }
+    },
+    "commercial_invoice": {
+      "中文名": "商业发票",
+      "required": ["invoice_no", "seller_name", "buyer_name", "total_amount", "currency", "invoice_date"],
+      "fields": {
+        "invoice_no": {"cn": "发票号", "aliases": ["invoice_no", "发票号", "发票编号", "Invoice No."], "target": {"system": "ERP", "field": "invoice_number", "field_cn": "发票编号"}, "type": "string"},
+        "po_no": {"cn": "关联采购单号", "aliases": ["po_no", "关联PO", "关联采购单号", "PO编号"], "target": {"system": "ERP", "field": "po_number", "field_cn": "采购单编号"}, "type": "string"},
+        "seller_name": {"cn": "卖方", "aliases": ["seller_name", "卖方", "Shipper", "发货方"], "target": {"system": "ERP", "field": "seller", "field_cn": "卖方"}, "type": "string"},
+        "buyer_name": {"cn": "买方", "aliases": ["buyer_name", "买方", "Consignee", "收货方"], "target": {"system": "ERP", "field": "buyer", "field_cn": "买方"}, "type": "string"},
+        "hs_code": {"cn": "海关编码", "aliases": ["hs_code", "HS Code", "海关编码", "税则号"], "target": {"system": "TMS/关务", "field": "hs_code", "field_cn": "海关编码"}, "type": "string"},
+        "total_amount": {"cn": "总金额", "aliases": ["total_amount", "总金额", "总额", "Total"], "target": {"system": "ERP", "field": "total_amount", "field_cn": "总金额"}, "type": "float"},
+        "currency": {"cn": "币种", "aliases": ["currency", "币种", "Currency"], "target": {"system": "ERP", "field": "currency_code", "field_cn": "币种代码"}, "type": "currency"},
+        "invoice_date": {"cn": "开票日期", "aliases": ["invoice_date", "开票日期", "日期", "Date"], "target": {"system": "ERP", "field": "invoice_date", "field_cn": "开票日期"}, "type": "date"}
+      }
+    },
+    "platform_order": {
+      "中文名": "平台订单",
+      "required": ["platform_order_id", "platform_code", "sku", "qty", "order_amount", "fulfillment_channel", "ship_by_date", "order_status"],
+      "fields": {
+        "platform_order_id": {"cn": "平台订单号", "aliases": ["platform_order_id", "order_id", "订单号", "平台订单号"], "target": {"system": "OMS", "field": "order_id", "field_cn": "订单号"}, "type": "string"},
+        "platform_code": {"cn": "平台编码", "aliases": ["platform_code", "平台", "平台编码"], "target": {"system": "OMS", "field": "platform_code", "field_cn": "平台编码"}, "type": "string"},
+        "sku": {"cn": "商品编码", "aliases": ["sku", "SKU", "商品编码"], "target": {"system": "OMS/WMS", "field": "item_code", "field_cn": "物料编码"}, "type": "string"},
+        "qty": {"cn": "数量", "aliases": ["qty", "quantity", "数量"], "target": {"system": "OMS", "field": "quantity", "field_cn": "数量"}, "type": "int"},
+        "order_amount": {"cn": "订单金额", "aliases": ["order_amount", "order_total", "订单金额", "订单总额"], "target": {"system": "OMS", "field": "order_total", "field_cn": "订单总额"}, "type": "float"},
+        "currency": {"cn": "币种", "aliases": ["currency", "币种"], "target": {"system": "OMS", "field": "currency", "field_cn": "币种"}, "type": "currency"},
+        "fulfillment_channel": {"cn": "履约渠道", "aliases": ["fulfillment_channel", "履约渠道", "发货渠道"], "target": {"system": "OMS", "field": "fulfillment_channel", "field_cn": "履约渠道"}, "type": "string"},
+        "ship_by_date": {"cn": "最晚发货日", "aliases": ["ship_by_date", "最晚发货日", "发货截止日"], "target": {"system": "OMS/WMS", "field": "ship_by_date", "field_cn": "最晚发货日"}, "type": "date"},
+        "order_status": {"cn": "订单状态", "aliases": ["order_status", "订单状态"], "target": {"system": "OMS", "field": "order_status", "field_cn": "订单状态"}, "type": "string"},
+        "claim_type": {"cn": "索赔/售后类型", "aliases": ["claim_type", "售后类型", "索赔类型"], "target": {"system": "OMS/售后", "field": "claim_type", "field_cn": "售后类型"}, "type": "string"}
+      }
+    }
+  },
+  "value_normalization": {
+    "currency_map": {"RMB": "CNY", "人民币": "CNY", "￥": "CNY", "¥": "CNY", "美元": "USD", "$": "USD", "欧元": "EUR", "€": "EUR"},
+    "date_formats": ["%Y-%m-%d", "%Y/%m/%d", "%Y.%m.%d", "%Y年%m月%d日", "%m/%d/%Y"],
+    "weight_to_kg": {"kg": 1.0, "千克": 1.0, "g": 0.001, "克": 0.001, "lbs": 0.453592, "lb": 0.453592}
+  }
+}

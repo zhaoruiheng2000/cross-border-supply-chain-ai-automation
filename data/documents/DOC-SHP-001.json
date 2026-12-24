@@ -1,0 +1,26 @@
+{
+  "doc_id": "DOC-SHP-001",
+  "doc_type": "shipping_label",
+  "source": "个人项目/模拟数据验证",
+  "ocr_text": "【模拟单据文本层 | 个人项目/模拟数据验证 | 类型:物流单】\n运单号：YT2026120001\n承运商：模拟承运商_云途\norder_id：A10001\n发货地：WH_SZ_01\n目的国：US\n物流服务：经济小包\n重量：0.68\n清关状态：正常",
+  "noise": {},
+  "noise_level": 0,
+  "ground_truth": {
+    "tracking_no": "YT2026120001",
+    "carrier": "模拟承运商_云途",
+    "platform_order_id": "A10001",
+    "ship_from": "WH_SZ_01",
+    "ship_to_country": "US",
+    "shipping_service": "经济小包",
+    "declared_weight_kg": 0.68,
+    "customs_status": "正常"
+  },
+  "expected_exceptions": [
+    "LOGISTICS_STALL"
+  ],
+  "expected_teams": [
+    "物流组"
+  ],
+  "expected_manual_confirm": false,
+  "manual_reason": ""
+}

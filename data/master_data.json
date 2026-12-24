@@ -1,0 +1,45 @@
+{
+  "meta": {"data_disclaimer": "个人项目/模拟数据验证", "currency": "CNY/USD", "timezone": "Asia/Shanghai"},
+  "warehouses": ["WH_SZ_01", "WH_US_WEST", "WH_EU_DE"],
+  "suppliers": ["模拟供应商_华南电子", "模拟供应商_义乌百货", "模拟供应商_宁波家居"],
+  "carriers": ["模拟承运商_云途", "模拟承运商_燕文", "模拟承运商_ DHL模拟"],
+  "platforms": ["模拟平台A", "模拟平台B"],
+  "skus": ["SKU-1001", "SKU-1002", "SKU-2003", "SKU-3005"],
+  "teams": {
+    "平台售后组": {"lead": "主管_平台售后", "members": ["专员_平台售后01", "专员_平台售后02"]},
+    "关务组": {"lead": "主管_关务", "members": ["专员_关务01", "专员_关务02"]},
+    "售后组": {"lead": "主管_售后", "members": ["专员_售后01", "专员_售后02"]},
+    "采购组": {"lead": "主管_采购", "members": ["专员_采购01", "专员_采购02"]},
+    "仓储组": {"lead": "主管_仓储", "members": ["专员_仓储01", "专员_仓储02"]},
+    "物流组": {"lead": "主管_物流", "members": ["专员_物流01", "专员_物流02"]},
+    "异常管理组": {"lead": "主管_异常管理", "members": ["专员_异常管理01"]}
+  },
+  "sla_policies": {
+    "P0": {"first_response_min": 30, "resolve_hours": 4, "l1_ratio": 0.5, "l2_hours": 4, "l3_hours": 8},
+    "P1": {"first_response_min": 120, "resolve_hours": 12, "l1_ratio": 0.5, "l2_hours": 12, "l3_hours": 24},
+    "P2": {"first_response_min": 240, "resolve_hours": 24, "l1_ratio": 0.5, "l2_hours": 24, "l3_hours": 48}
+  },
+  "dispatch_rules": [
+    {"priority": 1, "exception_code": "ATOZ_CLAIM", "severity": "P0", "team": "平台售后组", "condition": "always"},
+    {"priority": 2, "exception_code": "CUSTOMS_HOLD", "severity": "P0", "team": "关务组", "condition": "always"},
+    {"priority": 3, "exception_code": "REFUND_RETURN", "severity": "P2", "team": "售后组", "condition": "always"},
+    {"priority": 4, "exception_code": "OUT_OF_STOCK", "severity": "P1", "team": "采购组", "condition": "po_promised_date_passed"},
+    {"priority": 5, "exception_code": "OUT_OF_STOCK", "severity": "P1", "team": "仓储组", "condition": "always"},
+    {"priority": 6, "exception_code": "DELAYED_SHIPMENT", "severity": "P1", "team": "仓储组", "condition": "always"},
+    {"priority": 7, "exception_code": "LOGISTICS_STALL", "severity": "P1", "team": "物流组", "condition": "always"},
+    {"priority": 99, "exception_code": "*", "severity": "P2", "team": "异常管理组", "condition": "always"}
+  ],
+  "state_transitions": {
+    "DETECTED": ["MANUAL_CONFIRM", "TRIAGED"],
+    "MANUAL_CONFIRM": ["TRIAGED", "DEAD_LETTER", "CLOSED"],
+    "TRIAGED": ["ASSIGNED", "MANUAL_CONFIRM"],
+    "ASSIGNED": ["IN_PROGRESS", "ESCALATED", "REOPENED"],
+    "IN_PROGRESS": ["RESOLVED", "ESCALATED", "REOPENED"],
+    "ESCALATED": ["IN_PROGRESS", "RESOLVED", "MANUAL_CONFIRM"],
+    "RESOLVED": ["CLOSED", "REOPENED"],
+    "REOPENED": ["TRIAGED", "ASSIGNED"],
+    "DEAD_LETTER": ["MANUAL_CONFIRM", "CLOSED"],
+    "CLOSED": []
+  },
+  "retry_policy": {"max_attempts": 3, "base_delay_sec": 1, "backoff_factor": 2, "on_exhaust": "DEAD_LETTER"}
+}

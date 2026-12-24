@@ -1,0 +1,26 @@
+{
+  "doc_id": "DOC-SHP-002",
+  "doc_type": "shipping_label",
+  "source": "个人项目/模拟数据验证",
+  "ocr_text": "【模拟单据文本层 | 个人项目/模拟数据验证 | 类型:物流单】\n运单号: YW2026120002\n承运商：模拟承运商_燕文\norder_id: A10002\n发货地：WH_SZ_01\n目的国:  DE\n物流服务:  专线\n重量: 1.2\n清关状态: 扣关",
+  "noise": {},
+  "noise_level": 1,
+  "ground_truth": {
+    "tracking_no": "YW2026120002",
+    "carrier": "模拟承运商_燕文",
+    "platform_order_id": "A10002",
+    "ship_from": "WH_SZ_01",
+    "ship_to_country": "DE",
+    "shipping_service": "专线",
+    "declared_weight_kg": 1.2,
+    "customs_status": "扣关"
+  },
+  "expected_exceptions": [
+    "CUSTOMS_HOLD"
+  ],
+  "expected_teams": [
+    "关务组"
+  ],
+  "expected_manual_confirm": false,
+  "manual_reason": ""
+}

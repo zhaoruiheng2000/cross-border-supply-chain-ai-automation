@@ -1,0 +1,27 @@
+{
+  "name": "跨境供应链单据解析与履约售后自动化（个人项目/模拟数据验证）",
+  "nodes": [
+    {"parameters": {"httpMethod": "POST", "path": "sc-document-ingest", "responseMode": "responseNode"}, "id": "n1", "name": "单据接入Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [220, 300], "notes": "接收模拟单据，含doc_id/doc_type/ocr_text"},
+    {"parameters": {"jsCode": "// 模拟OCR文本层清洗与类型识别（个人项目/模拟数据验证）\nconst d = $input.first().json;\nreturn [{json:{...d, ocr_clean:(d.ocr_text||'').trim(), trace_id:'TRC-'+d.doc_id}}];"}, "id": "n2", "name": "模拟OCR清洗", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [440, 300]},
+    {"parameters": {"method": "POST", "url": "http://127.0.0.1:8765/api/webhook/notify", "sendBody": true, "jsonBody": "={\"title\":\"结构化解析请求\",\"content\":$json.ocr_clean,\"trace_id\":$json.trace_id,\"data_disclaimer\":\"个人项目/模拟数据验证\"}"}, "id": "n3", "name": "LLM结构化（模拟适配）", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [660, 300], "notes": "演示用模拟API；生产可替换为真实LLM节点"},
+    {"parameters": {"jsCode": "// 字段映射与标准化（规则见 docs/字段映射表.md）\nconst cfg = require('./data/field_mapping.json');\nconst d = $input.first().json;\nreturn [{json:{...d, mapping_doc_types:Object.keys(cfg.doc_types)}}];"}, "id": "n4", "name": "字段映射", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [880, 300]},
+    {"parameters": {"url": "=http://127.0.0.1:8765/api/oms/orders/{{$json.platform_order_id}}"}, "id": "n5", "name": "查询OMS订单", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [1100, 220]},
+    {"parameters": {"url": "=http://127.0.0.1:8765/api/wms/inventory/{{$json.sku}}"}, "id": "n6", "name": "查询WMS库存", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [1100, 380]},
+    {"parameters": {"jsCode": "// 6类异常识别与派单（规则见 docs/工单分配规则.md）\nconst d = $input.first().json;\nreturn [{json:{...d, exceptions:[], data_disclaimer:'个人项目/模拟数据验证'}}];"}, "id": "n7", "name": "异常识别与派单", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [1320, 300]},
+    {"parameters": {"conditions": {"options": {"caseSensitive": true}, "conditions": [{"leftValue": "={{$json.needs_manual_confirm}}", "rightValue": true, "operator": {"type": "boolean", "operation": "true"}}]}}, "id": "n8", "name": "是否需人工确认", "type": "n8n-nodes-base.if", "typeVersion": 2, "position": [1540, 300]},
+    {"parameters": {"url": "http://127.0.0.1:8765/api/webhook/exception", "sendBody": true, "specifyBody": "json", "jsonBody": "={\"ticket_id\":$json.ticket_id,\"exception_code\":$json.exception_code,\"trace_id\":$json.trace_id}"}, "id": "n9", "name": "异常回调与通知", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [1780, 220]},
+    {"parameters": {"url": "http://127.0.0.1:8765/api/webhook/confirm", "sendBody": true, "specifyBody": "json", "jsonBody": "={\"ticket_id\":$json.ticket_id,\"decision\":\"pending_manual\",\"trace_id\":$json.trace_id}"}, "id": "n10", "name": "生成人工确认待办", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [1780, 420]}
+  ],
+  "connections": {
+    "单据接入Webhook": {"main": [[{"node": "模拟OCR清洗", "type": "main", "index": 0}]]},
+    "模拟OCR清洗": {"main": [[{"node": "LLM结构化（模拟适配）", "type": "main", "index": 0}]]},
+    "LLM结构化（模拟适配）": {"main": [[{"node": "字段映射", "type": "main", "index": 0}]]},
+    "字段映射": {"main": [[{"node": "查询OMS订单", "type": "main", "index": 0}, {"node": "查询WMS库存", "type": "main", "index": 0}]]},
+    "查询OMS订单": {"main": [[{"node": "异常识别与派单", "type": "main", "index": 0}]]},
+    "查询WMS库存": {"main": [[{"node": "异常识别与派单", "type": "main", "index": 0}]]},
+    "异常识别与派单": {"main": [[{"node": "是否需人工确认", "type": "main", "index": 0}]]},
+    "是否需人工确认": {"main": [[{"node": "生成人工确认待办", "type": "main", "index": 0}], [{"node": "异常回调与通知", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"},
+  "meta": {"data_disclaimer": "个人项目/模拟数据验证", "note": "n8n 编排模板；本地零依赖端到端执行请用 demo/run_demo.py"}
+}

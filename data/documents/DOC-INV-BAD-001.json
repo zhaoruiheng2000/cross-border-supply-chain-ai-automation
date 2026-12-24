@@ -1,0 +1,21 @@
+{
+  "doc_id": "DOC-INV-BAD-001",
+  "doc_type": "commercial_invoice",
+  "source": "个人项目/模拟数据验证",
+  "ocr_text": "【模拟单据文本层 | 个人项目/模拟数据验证 | 类型:商业发票】\n发票号：INV-BAD-001\n关联PO：PO-20261202\n买方：模拟进口商_美国\nHS Code：8517.62\n总金额：99.0\n币种：USD\n开票日期：2026-12-06",
+  "noise": {},
+  "noise_level": 0,
+  "ground_truth": {
+    "invoice_no": "INV-BAD-001",
+    "po_no": "PO-20261202",
+    "buyer_name": "模拟进口商_美国",
+    "hs_code": "8517.62",
+    "total_amount": 99.0,
+    "currency": "USD",
+    "invoice_date": "2026-12-06"
+  },
+  "expected_exceptions": [],
+  "expected_teams": [],
+  "expected_manual_confirm": true,
+  "manual_reason": "MISSING_REQUIRED_FIELD:seller_name(模拟OCR漏行)"
+}
